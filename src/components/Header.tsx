@@ -19,7 +19,7 @@ export function Header() {
       <div className="container flex h-14 items-center justify-between">
         <Link to="/" className="group">
   <img
-    src="/logo-narrow.png"
+    src="/logo-wide.png"
     alt="Green Pages"
     className="h-8 w-auto transition-transform group-hover:scale-105"
   />
