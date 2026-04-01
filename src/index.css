@@ -1,0 +1,158 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 140 20% 98%;
+    --foreground: 160 30% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 160 30% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 160 30% 10%;
+
+    --primary: 160 50% 22%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 155 30% 50%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 150 10% 94%;
+    --muted-foreground: 160 10% 45%;
+
+    --accent: 28 90% 58%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 150 10% 90%;
+    --input: 150 10% 90%;
+    --ring: 160 50% 22%;
+
+    --radius: 0.75rem;
+
+    --sidebar-background: 150 15% 97%;
+    --sidebar-foreground: 160 30% 10%;
+    --sidebar-primary: 160 50% 22%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 150 12% 93%;
+    --sidebar-accent-foreground: 160 30% 10%;
+    --sidebar-border: 150 10% 90%;
+    --sidebar-ring: 160 50% 22%;
+
+    --eco-green: 160 50% 22%;
+    --eco-lime: 155 40% 55%;
+    --eco-amber: 28 90% 58%;
+    --eco-leaf: 145 55% 40%;
+    --eco-earth: 30 20% 40%;
+    --eco-sky: 200 60% 50%;
+    --eco-purple: 255 55% 55%;
+  }
+
+  .dark {
+    --background: 160 25% 6%;
+    --foreground: 140 15% 92%;
+    --card: 160 20% 10%;
+    --card-foreground: 140 15% 92%;
+    --popover: 160 20% 10%;
+    --popover-foreground: 140 15% 92%;
+    --primary: 155 40% 55%;
+    --primary-foreground: 160 30% 10%;
+    --secondary: 160 50% 22%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 160 15% 15%;
+    --muted-foreground: 140 10% 55%;
+    --accent: 28 90% 58%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 160 12% 18%;
+    --input: 160 12% 18%;
+    --ring: 155 40% 55%;
+    --sidebar-background: 160 20% 8%;
+    --sidebar-foreground: 140 15% 92%;
+    --sidebar-primary: 155 40% 55%;
+    --sidebar-primary-foreground: 160 30% 10%;
+    --sidebar-accent: 160 15% 15%;
+    --sidebar-accent-foreground: 140 15% 92%;
+    --sidebar-border: 160 12% 18%;
+    --sidebar-ring: 155 40% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Leaflet */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Custom scrollbar */
+.chips-scroll::-webkit-scrollbar {
+  height: 3px;
+}
+.chips-scroll::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground) / 0.3);
+  border-radius: 2px;
+}
+
+/* Smooth transitions */
+.transition-smooth {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Glass effect */
+.glass {
+  background: hsl(var(--card) / 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Stagger animation helper */
+@keyframes slide-up-fade {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-up {
+  animation: slide-up-fade 0.5s ease-out forwards;
+}
+
+.animate-slide-up-delay-1 {
+  animation: slide-up-fade 0.5s ease-out 0.1s forwards;
+  opacity: 0;
+}
+
+.animate-slide-up-delay-2 {
+  animation: slide-up-fade 0.5s ease-out 0.2s forwards;
+  opacity: 0;
+}
+
+.animate-slide-up-delay-3 {
+  animation: slide-up-fade 0.5s ease-out 0.3s forwards;
+  opacity: 0;
+}
