@@ -1,0 +1,6 @@
+# Supabase CLI config (https://supabase.com/docs/guides/cli)
+# Run from repo root: supabase link --project-ref <your-project-ref>
+
+[functions.notify-submission]
+# Database Webhooks call this URL without a user JWT
+verify_jwt = false

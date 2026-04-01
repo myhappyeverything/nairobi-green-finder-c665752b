@@ -64,6 +64,14 @@ export default function AuthCallbackPage() {
             throw new Error('Missing access token in URL.');
           }
         } else {
+          const hasNextOnly =
+            url.searchParams.has('next') &&
+            [...url.searchParams.keys()].every((k) => k === 'next');
+          if (hasNextOnly) {
+            throw new Error(
+              'No auth token in this link. Use {{ .ConfirmationURL }} in the invite email (not a plain /auth/callback URL). Set redirectTo when sending the invite, and add that full callback URL under Supabase → Authentication → Redirect URLs.'
+            );
+          }
           throw new Error('No auth parameters found in URL.');
         }
 
