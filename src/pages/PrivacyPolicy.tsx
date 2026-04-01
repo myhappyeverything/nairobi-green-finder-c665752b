@@ -8,7 +8,7 @@ export default function PrivacyPolicyPage() {
       <main className="flex-1 container py-10 max-w-3xl">
         <h1 className="text-3xl font-bold text-foreground mb-4">Privacy Policy</h1>
         <p className="text-muted-foreground mb-4">
-          RecycleMe only uses your data to help you find nearby recycling spots and submit new locations.
+          Green Pages only uses your data to help you find nearby recycling spots and submit new locations.
         </p>
         <p className="text-muted-foreground mb-4">
           If you choose to use location features, your browser may request permission to access your current location.
