@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Recycle, Menu, X, MapPin, Truck, Plus } from 'lucide-react';
+import { Menu, X, MapPin, Truck, Plus } from 'lucide-react';
 
 const navLinks = [
   { to: '/map', label: 'Find Spots', icon: MapPin },
@@ -17,14 +17,13 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 border-b glass">
       <div className="container flex h-14 items-center justify-between">
-        <Link to="/" className="flex items-center gap-2 group">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary transition-transform group-hover:scale-105">
-            <Recycle className="h-4 w-4 text-primary-foreground" />
-          </div>
-          <span className="text-lg font-bold text-foreground tracking-tight">
-            Green<span className="text-primary">Pages</span>
-          </span>
-        </Link>
+        <Link to="/" className="group">
+  <img
+    src="/logo-narrow.png"
+    alt="Green Pages"
+    className="h-8 w-auto transition-transform group-hover:scale-105"
+  />
+</Link>
 
         <nav className="hidden md:flex items-center gap-0.5">
           {navLinks.map((link) => {
