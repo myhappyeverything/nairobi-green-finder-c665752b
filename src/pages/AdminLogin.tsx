@@ -41,7 +41,7 @@ export default function AdminLoginPage() {
               <Lock className="h-7 w-7 text-primary" />
             </div>
             <h1 className="text-2xl font-bold text-foreground">Admin Login</h1>
-            <p className="text-muted-foreground text-sm mt-1">Sign in to manage RecycleMe</p>
+            <p className="text-muted-foreground text-sm mt-1">Sign in to manage Green Pages</p>
           </div>
 
           <form onSubmit={handleLogin} className="bg-card border rounded-xl p-6 space-y-4">
@@ -51,7 +51,7 @@ export default function AdminLoginPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@recycleme.co.ke"
+                placeholder="admin@greenpages.co.ke"
                 className="mt-1"
                 required
               />
