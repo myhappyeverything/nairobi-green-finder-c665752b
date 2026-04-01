@@ -33,18 +33,18 @@ export default function LandingPage() {
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5" />
-        <div className="container relative py-20 md:py-32">
+        <div className="container relative py-10 md:py-16">
           <div className="max-w-2xl mx-auto text-center">
             <div className="animate-slide-up">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase text-primary bg-primary/10 px-3 py-1.5 rounded-full mb-6">
                 <Recycle className="h-3.5 w-3.5" />
-                Recycling Directory
+                Like the Yellow Pages. But for recycling.
               </span>
             </div>
 
             <h1 className="animate-slide-up-delay-1 text-4xl md:text-6xl font-black tracking-tight text-foreground leading-[1.1]">
-              Recycle smarter.{' '}
-              <span className="text-primary">Live greener.</span>
+              Find it.{' '}
+              <span className="text-primary">Recycle it.</span>
             </h1>
 
             <p className="animate-slide-up-delay-2 mt-6 text-lg md:text-xl text-muted-foreground max-w-lg mx-auto leading-relaxed">
@@ -68,7 +68,7 @@ export default function LandingPage() {
           </div>
 
           {/* Stats */}
-          <div className="mt-20 grid grid-cols-3 gap-4 max-w-md mx-auto">
+          <div className="mt-10 grid grid-cols-3 gap-4 max-w-md mx-auto">
             <div className="text-center">
               <div className="text-2xl md:text-3xl font-black text-foreground">{landingStats?.spots ?? '—'}</div>
               <div className="text-xs text-muted-foreground mt-1">Recycling Spots</div>
@@ -86,9 +86,9 @@ export default function LandingPage() {
       </section>
 
       {/* Features */}
-      <section className="py-20 border-t bg-muted/30">
+      <section className="py-10 border-t bg-muted/30">
         <div className="container">
-          <div className="text-center mb-12">
+          <div className="text-center mb-8">
             <h2 className="text-2xl md:text-3xl font-bold text-foreground">How it works</h2>
             <p className="text-muted-foreground mt-2">Three simple ways to recycle</p>
           </div>
@@ -114,7 +114,7 @@ export default function LandingPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16">
+      <section className="py-8">
         <div className="container">
           <div className="relative overflow-hidden bg-primary rounded-3xl p-8 md:p-12 text-center">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_hsl(155_40%_55%_/_0.3),_transparent_60%)]" />
