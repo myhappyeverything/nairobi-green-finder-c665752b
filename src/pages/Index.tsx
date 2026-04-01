@@ -84,32 +84,7 @@ export default function MapPage() {
             </button>
           </div>
 
-          {/* Filters (available even when left panel hidden) */}
-          <div className="mt-2 flex gap-1.5 overflow-x-auto chips-scroll pb-1">
-            <button
-              onClick={() => setSelectedMaterials([])}
-              className={`shrink-0 text-[11px] px-3 py-1.5 rounded-full font-medium transition-all ${
-                selectedMaterials.length === 0
-                  ? 'bg-primary text-primary-foreground shadow-sm'
-                  : 'bg-muted/60 text-muted-foreground hover:bg-muted'
-              }`}
-            >
-              All
-            </button>
-            {MATERIAL_TYPES.map((m) => (
-              <button
-                key={m}
-                onClick={() => toggleMaterial(m)}
-                className={`shrink-0 text-[11px] px-3 py-1.5 rounded-full font-medium transition-all ${
-                  selectedMaterials.includes(m)
-                    ? 'bg-primary text-primary-foreground shadow-sm'
-                    : 'bg-muted/60 text-muted-foreground hover:bg-muted'
-                }`}
-              >
-                {m}
-              </button>
-            ))}
-          </div>
+          
         </div>
       </div>
 
