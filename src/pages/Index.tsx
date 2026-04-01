@@ -83,7 +83,32 @@ export default function MapPage() {
               Map
             </button>
           </div>
-
+{/* Filters (available even when left panel hidden) */}
+<div className="mt-2 flex gap-1.5 overflow-x-auto chips-scroll pb-1">
+  <button
+    onClick={() => setSelectedMaterials([])}
+    className={`shrink-0 text-[11px] px-3 py-1.5 rounded-full font-medium transition-all ${
+      selectedMaterials.length === 0
+        ? 'bg-primary text-primary-foreground shadow-sm'
+        : 'bg-muted/60 text-muted-foreground hover:bg-muted'
+    }`}
+  >
+    All
+  </button>
+  {MATERIAL_TYPES.map((m) => (
+    <button
+      key={m}
+      onClick={() => toggleMaterial(m)}
+      className={`shrink-0 text-[11px] px-3 py-1.5 rounded-full font-medium transition-all ${
+        selectedMaterials.includes(m)
+          ? 'bg-primary text-primary-foreground shadow-sm'
+          : 'bg-muted/60 text-muted-foreground hover:bg-muted'
+      }`}
+    >
+      {m}
+    </button>
+  ))}
+</div>
           
         </div>
       </div>
@@ -124,34 +149,7 @@ export default function MapPage() {
             )}
           </div>
 
-          {/* Filter chips */}
-          <div className="p-3 border-b border-border/60">
-            <div className="flex gap-1.5 overflow-x-auto chips-scroll pb-0.5">
-              <button
-                onClick={() => { setSelectedMaterials([]); }}
-                className={`shrink-0 text-[11px] px-3 py-1.5 rounded-full font-medium transition-all ${
-                  selectedMaterials.length === 0
-                    ? 'bg-primary text-primary-foreground shadow-sm'
-                    : 'bg-muted/60 text-muted-foreground hover:bg-muted'
-                }`}
-              >
-                All
-              </button>
-              {MATERIAL_TYPES.map((m) => (
-                <button
-                  key={m}
-                  onClick={() => toggleMaterial(m)}
-                  className={`shrink-0 text-[11px] px-3 py-1.5 rounded-full font-medium transition-all ${
-                    selectedMaterials.includes(m)
-                      ? 'bg-primary text-primary-foreground shadow-sm'
-                      : 'bg-muted/60 text-muted-foreground hover:bg-muted'
-                  }`}
-                >
-                  {m}
-                </button>
-              ))}
-            </div>
-          </div>
+         
 
           {/* Results */}
           <div className="flex-1 overflow-y-auto p-3 space-y-2">
