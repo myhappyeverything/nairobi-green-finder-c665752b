@@ -286,7 +286,7 @@ export default function AdminDashboard() {
         <div className="p-5 border-b">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-primary" />
-            <span className="font-bold text-foreground">RecycleMe Admin</span>
+            <span className="font-bold text-foreground">Green pages Admin</span>
           </div>
         </div>
         <nav className="flex-1 p-3 space-y-1">
@@ -318,7 +318,7 @@ export default function AdminDashboard() {
       <div className="flex-1 flex flex-col min-w-0">
         {/* Mobile header */}
         <header className="md:hidden flex items-center justify-between p-4 border-b bg-card">
-          <span className="font-bold text-foreground">RecycleMe Admin</span>
+          <span className="font-bold text-foreground">Green Pages Admin</span>
           <Button variant="ghost" size="sm" onClick={signOut}><LogOut className="h-4 w-4" /></Button>
         </header>
         {/* Mobile tab bar */}
