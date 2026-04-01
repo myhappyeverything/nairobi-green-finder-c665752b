@@ -16,7 +16,7 @@ export function Footer() {
             <Link to="/admin/login" className="hover:text-foreground transition-colors">Admin</Link>
           </nav>
 
-          <p className="text-xs text-muted-foreground">© 2026 Introverts Make Stuff</p>
+          <p className="text-xs text-muted-foreground">© Introverts Make Stuff (2026)</p>
         </div>
       </div>
     </footer>
