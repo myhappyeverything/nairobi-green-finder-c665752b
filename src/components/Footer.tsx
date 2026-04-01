@@ -10,7 +10,7 @@ export function Footer() {
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary">
               <Recycle className="h-3.5 w-3.5 text-primary-foreground" />
             </div>
-            <span className="font-semibold text-sm text-foreground tracking-tight">RecycleMe</span>
+            <span className="font-semibold text-sm text-foreground tracking-tight">Green Pages</span>
           </div>
 
           <nav className="flex items-center gap-5 text-sm text-muted-foreground">
