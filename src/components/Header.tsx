@@ -22,7 +22,7 @@ export function Header() {
             <Recycle className="h-4 w-4 text-primary-foreground" />
           </div>
           <span className="text-lg font-bold text-foreground tracking-tight">
-            Recycle<span className="text-primary">Me</span>
+            Green<span className="text-primary">Pages</span>
           </span>
         </Link>
 
