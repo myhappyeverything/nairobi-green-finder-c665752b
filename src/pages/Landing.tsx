@@ -48,7 +48,7 @@ export default function LandingPage() {
             </h1>
 
             <p className="animate-slide-up-delay-2 mt-6 text-lg md:text-xl text-muted-foreground max-w-lg mx-auto leading-relaxed">
-              Find recycling drop-off spots near you, or connect with pickup services — all in one place.
+              Find recycling drop-off spots near you, or connect with pickup services - all in one place.
             </p>
 
             <div className="animate-slide-up-delay-3 mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
