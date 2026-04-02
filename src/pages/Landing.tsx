@@ -36,9 +36,9 @@ export default function LandingPage() {
         <div className="container relative py-10 md:py-16">
           <div className="max-w-2xl mx-auto text-center">
             <div className="animate-slide-up">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase text-primary bg-primary/10 px-3 py-1.5 rounded-full mb-6">
-                <Recycle className="h-3.5 w-3.5" />
-                Like the Yellow Pages. But for recycling.
+              <span className="inline-flex items-start gap-2 text-xs font-semibold tracking-wide uppercase text-primary bg-primary/10 px-4 py-2 rounded-2xl mb-6 max-w-[260px] text-center leading-snug">
+                <Recycle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                <span>Like the Yellow Pages. But for recycling.</span>
               </span>
             </div>
 
