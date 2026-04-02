@@ -53,7 +53,7 @@ export default function MapPage() {
   }, [geo.error]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="h-screen flex flex-col bg-background overflow-hidden">
       <Header />
 
       {/* Mobile list/map toggle (must be outside the hidden panel) */}
@@ -113,9 +113,9 @@ export default function MapPage() {
         </div>
       </div>
 
-      <main className="flex-1 flex flex-col lg:flex-row">
+      <main className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
         {/* Left Panel */}
-        <div className={`w-full lg:w-[400px] xl:w-[440px] flex flex-col border-r border-border/60 bg-card ${mobileView === 'map' ? 'hidden lg:flex' : 'flex'}`}>
+        <div className={`w-full lg:w-[400px] xl:w-[440px] flex flex-col border-r border-border/60 bg-card lg:h-full ${mobileView === 'map' ? 'hidden lg:flex' : 'flex'}`}>
           {/* Search + Location */}
           <div className="p-3 border-b border-border/60 space-y-2">
             <AddressSearch onSelect={(lat, lng) => geo.setLocation(lat, lng)} />
@@ -173,7 +173,7 @@ export default function MapPage() {
         </div>
 
         {/* Right Panel - Map */}
-        <div className={`relative min-h-[400px] lg:flex-1 ${mobileView === 'list' ? 'hidden lg:block' : 'block flex-1'}`}>
+        <div className={`relative lg:flex-1 lg:h-full ${mobileView === 'list' ? 'hidden lg:block' : 'block flex-1 min-h-[400px]'}`}>
           <RecyclingMap
             key={mobileView}
             center={[geo.lat, geo.lng]}
@@ -187,7 +187,6 @@ export default function MapPage() {
       </main>
 
       {selectedSpot && <SpotDetail spot={selectedSpot} onClose={() => setSelectedSpot(null)} />}
-      <Footer />
     </div>
   );
 }
