@@ -16,7 +16,7 @@ import { toast } from 'sonner';
 import {
   MapPin, Truck, Clock, CheckCheck, XCircle,
   Pencil, Trash2, Plus, LogOut, ShieldCheck,
-  ToggleLeft, ToggleRight, Home, ExternalLink,
+  ToggleLeft, ToggleRight, Home,
 } from 'lucide-react';
 
 // ─── Auth guard ──────────────────────────────────────────────────────────────
@@ -288,6 +288,13 @@ export default function AdminDashboard() {
             <ShieldCheck className="h-5 w-5 text-primary" />
             <span className="font-bold text-foreground">Green pages Admin</span>
           </div>
+          <a
+            href="/"
+            className="mt-3 flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <Home className="h-3.5 w-3.5" />
+            Back to site
+          </a>
         </div>
         <nav className="flex-1 p-3 space-y-1">
           {([
@@ -307,17 +314,7 @@ export default function AdminDashboard() {
             </button>
           ))}
         </nav>
-        <div className="p-3 border-t space-y-1">
-          <a
-            href="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:bg-muted transition-colors"
-          >
-            <Home className="h-4 w-4" />
-            View Site
-            <ExternalLink className="h-3 w-3 ml-auto opacity-50" />
-          </a>
+        <div className="p-3 border-t">
           <Button variant="ghost" className="w-full justify-start text-muted-foreground" onClick={signOut}>
             <LogOut className="h-4 w-4 mr-2" />Sign Out
           </Button>
@@ -328,13 +325,11 @@ export default function AdminDashboard() {
       <div className="flex-1 flex flex-col min-w-0">
         {/* Mobile header */}
         <header className="md:hidden flex items-center justify-between p-4 border-b bg-card">
-          <span className="font-bold text-foreground">Green Pages Admin</span>
-          <div className="flex items-center gap-1">
-            <a href="/" target="_blank" rel="noopener noreferrer">
-              <Button variant="ghost" size="sm"><Home className="h-4 w-4" /></Button>
-            </a>
-            <Button variant="ghost" size="sm" onClick={signOut}><LogOut className="h-4 w-4" /></Button>
-          </div>
+          <a href="/" className="font-bold text-foreground flex items-center gap-1.5">
+            <Home className="h-4 w-4 text-primary" />
+            Green Pages Admin
+          </a>
+          <Button variant="ghost" size="sm" onClick={signOut}><LogOut className="h-4 w-4" /></Button>
         </header>
         {/* Mobile tab bar */}
         <div className="md:hidden flex border-b bg-card">
