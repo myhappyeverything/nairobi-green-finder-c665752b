@@ -16,7 +16,7 @@ import { toast } from 'sonner';
 import {
   MapPin, Truck, Clock, CheckCheck, XCircle,
   Pencil, Trash2, Plus, LogOut, ShieldCheck,
-  ToggleLeft, ToggleRight,
+  ToggleLeft, ToggleRight, Home, ExternalLink,
 } from 'lucide-react';
 
 // ─── Auth guard ──────────────────────────────────────────────────────────────
@@ -307,7 +307,17 @@ export default function AdminDashboard() {
             </button>
           ))}
         </nav>
-        <div className="p-3 border-t">
+        <div className="p-3 border-t space-y-1">
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:bg-muted transition-colors"
+          >
+            <Home className="h-4 w-4" />
+            View Site
+            <ExternalLink className="h-3 w-3 ml-auto opacity-50" />
+          </a>
           <Button variant="ghost" className="w-full justify-start text-muted-foreground" onClick={signOut}>
             <LogOut className="h-4 w-4 mr-2" />Sign Out
           </Button>
@@ -319,7 +329,12 @@ export default function AdminDashboard() {
         {/* Mobile header */}
         <header className="md:hidden flex items-center justify-between p-4 border-b bg-card">
           <span className="font-bold text-foreground">Green Pages Admin</span>
-          <Button variant="ghost" size="sm" onClick={signOut}><LogOut className="h-4 w-4" /></Button>
+          <div className="flex items-center gap-1">
+            <a href="/" target="_blank" rel="noopener noreferrer">
+              <Button variant="ghost" size="sm"><Home className="h-4 w-4" /></Button>
+            </a>
+            <Button variant="ghost" size="sm" onClick={signOut}><LogOut className="h-4 w-4" /></Button>
+          </div>
         </header>
         {/* Mobile tab bar */}
         <div className="md:hidden flex border-b bg-card">
