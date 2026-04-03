@@ -1,6 +1,7 @@
 import { RecyclingSpot, getDirectionsUrl, MATERIAL_COLORS } from '@/lib/constants';
-import { X, MapPin, Clock, Phone, Globe, Navigation } from 'lucide-react';
+import { X, MapPin, Clock, Phone, Globe, Navigation, ImageOff, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useState } from 'react';
 
 interface SpotDetailProps {
   spot: RecyclingSpot;
@@ -8,6 +9,9 @@ interface SpotDetailProps {
 }
 
 export function SpotDetail({ spot, onClose }: SpotDetailProps) {
+  const photos = spot.photo_urls?.filter(Boolean) ?? [];
+  const [activePhoto, setActivePhoto] = useState(0);
+
   return (
     <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center">
       <div className="fixed inset-0 bg-foreground/30 backdrop-blur-sm" onClick={onClose} />
@@ -19,9 +23,47 @@ export function SpotDetail({ spot, onClose }: SpotDetailProps) {
           <X className="h-4 w-4" />
         </button>
 
-        {spot.photo_urls && spot.photo_urls.length > 0 && (
-          <div className="h-48 bg-muted overflow-hidden rounded-t-3xl">
-            <img src={spot.photo_urls[0]} alt={spot.name} className="w-full h-full object-cover" />
+        {/* Photo section */}
+        {photos.length > 0 ? (
+          <div className="relative h-56 bg-muted overflow-hidden rounded-t-3xl">
+            <img
+              src={photos[activePhoto]}
+              alt={spot.name}
+              className="w-full h-full object-cover transition-opacity duration-300"
+            />
+            {/* Navigation arrows for multiple photos */}
+            {photos.length > 1 && (
+              <>
+                <button
+                  className="absolute left-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-black/30 hover:bg-black/50 text-white transition-colors"
+                  onClick={() => setActivePhoto((activePhoto - 1 + photos.length) % photos.length)}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-black/30 hover:bg-black/50 text-white transition-colors"
+                  onClick={() => setActivePhoto((activePhoto + 1) % photos.length)}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+                {/* Dot indicators */}
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
+                  {photos.map((_, i) => (
+                    <button
+                      key={i}
+                      onClick={() => setActivePhoto(i)}
+                      className={`h-1.5 rounded-full transition-all ${i === activePhoto ? 'w-4 bg-white' : 'w-1.5 bg-white/50'}`}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        ) : (
+          /* Placeholder when no photos */
+          <div className="h-36 bg-primary/5 rounded-t-3xl flex flex-col items-center justify-center gap-2">
+            <ImageOff className="h-8 w-8 text-primary/20" />
+            <p className="text-xs text-muted-foreground/60">No photos yet</p>
           </div>
         )}
 
