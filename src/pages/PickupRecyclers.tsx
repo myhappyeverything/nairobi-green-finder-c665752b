@@ -36,7 +36,7 @@ export default function PickupRecyclersPage() {
         </div>
 
         {/* Filters */}
-        <div className="flex gap-2 overflow-x-auto chips-scroll pb-3 mb-6">
+        <div className="w-full flex gap-2 overflow-x-auto chips-scroll pb-3 mb-6">
           <button
             onClick={() => setSelectedMaterials([])}
             className={`shrink-0 text-xs px-3 py-1.5 rounded-full font-medium transition-colors ${
