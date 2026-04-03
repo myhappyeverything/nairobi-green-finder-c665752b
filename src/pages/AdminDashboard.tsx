@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import {
@@ -17,6 +17,7 @@ import {
   MapPin, Truck, Clock, CheckCheck, XCircle,
   Pencil, Trash2, Plus, LogOut, ShieldCheck,
   ToggleLeft, ToggleRight, Home,
+  Upload, X, Image, Loader2,
 } from 'lucide-react';
 
 // ─── Auth guard ──────────────────────────────────────────────────────────────
@@ -40,13 +41,188 @@ function useAdminAuth() {
   return { ready, signOut };
 }
 
-// ─── Spot form modal ─────────────────────────────────────────────────────────
+// ─── Image upload helper ──────────────────────────────────────────────────────
+async function uploadImage(file: File, bucket: string, folder: string): Promise<string> {
+  const ext = file.name.split('.').pop();
+  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+  const { error } = await supabase.storage.from(bucket).upload(path, file, {
+    cacheControl: '3600',
+    upsert: false,
+  });
+  if (error) throw error;
+  const { data } = supabase.storage.from(bucket).getPublicUrl(path);
+  return data.publicUrl;
+}
+
+// ─── Single image uploader (for recycler logos) ───────────────────────────────
+function LogoUploader({
+  currentUrl,
+  onChange,
+}: {
+  currentUrl: string;
+  onChange: (url: string) => void;
+}) {
+  const [uploading, setUploading] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleFile = async (file: File) => {
+    if (!file.type.startsWith('image/')) { toast.error('Please select an image file'); return; }
+    if (file.size > 2 * 1024 * 1024) { toast.error('Logo must be under 2 MB'); return; }
+    setUploading(true);
+    try {
+      const url = await uploadImage(file, 'recycler-logos', 'logos');
+      onChange(url);
+      toast.success('Logo uploaded');
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      toast.error(`Upload failed: ${msg}`);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div>
+      <label className="text-xs font-medium text-muted-foreground block mb-1.5">Logo</label>
+      <div className="flex items-center gap-3">
+        {/* Preview */}
+        <div className="h-16 w-16 rounded-xl border border-border/60 bg-muted overflow-hidden shrink-0 flex items-center justify-center">
+          {currentUrl ? (
+            <img src={currentUrl} alt="Logo" className="h-full w-full object-contain p-1" />
+          ) : (
+            <Image className="h-6 w-6 text-muted-foreground/40" />
+          )}
+        </div>
+        <div className="flex flex-col gap-2 min-w-0">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="text-xs"
+            disabled={uploading}
+            onClick={() => inputRef.current?.click()}
+          >
+            {uploading ? <><Loader2 className="h-3 w-3 mr-1.5 animate-spin" />Uploading...</> : <><Upload className="h-3 w-3 mr-1.5" />Upload logo</>}
+          </Button>
+          {currentUrl && (
+            <button
+              type="button"
+              className="text-xs text-destructive hover:underline text-left"
+              onClick={() => onChange('')}
+            >
+              Remove
+            </button>
+          )}
+          <p className="text-[10px] text-muted-foreground">PNG, JPG, SVG · max 2 MB</p>
+        </div>
+      </div>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); e.target.value = ''; }}
+      />
+    </div>
+  );
+}
+
+// ─── Multi-photo uploader (for recycling spots) ───────────────────────────────
+function PhotoUploader({
+  urls,
+  onChange,
+}: {
+  urls: string[];
+  onChange: (urls: string[]) => void;
+}) {
+  const [uploading, setUploading] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleFiles = async (files: FileList) => {
+    const valid = Array.from(files).filter((f) => {
+      if (!f.type.startsWith('image/')) { toast.error(`${f.name} is not an image`); return false; }
+      if (f.size > 5 * 1024 * 1024) { toast.error(`${f.name} exceeds 5 MB`); return false; }
+      return true;
+    });
+    if (!valid.length) return;
+    if (urls.length + valid.length > 6) { toast.error('Maximum 6 photos allowed'); return; }
+    setUploading(true);
+    try {
+      const uploaded = await Promise.all(valid.map((f) => uploadImage(f, 'spot-photos', 'spots')));
+      onChange([...urls, ...uploaded]);
+      toast.success(`${uploaded.length} photo${uploaded.length > 1 ? 's' : ''} uploaded`);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      toast.error(`Upload failed: ${msg}`);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const remove = (i: number) => onChange(urls.filter((_, idx) => idx !== i));
+
+  return (
+    <div>
+      <label className="text-xs font-medium text-muted-foreground block mb-1.5">
+        Photos <span className="text-muted-foreground/60">({urls.length}/6)</span>
+      </label>
+      <div className="grid grid-cols-3 gap-2">
+        {urls.map((url, i) => (
+          <div key={url} className="relative aspect-square rounded-lg overflow-hidden border border-border/60 bg-muted group">
+            <img src={url} alt={`Photo ${i + 1}`} className="w-full h-full object-cover" />
+            <button
+              type="button"
+              onClick={() => remove(i)}
+              className="absolute top-1 right-1 p-0.5 rounded-full bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity"
+            >
+              <X className="h-3 w-3" />
+            </button>
+            {i === 0 && (
+              <span className="absolute bottom-1 left-1 text-[9px] font-bold bg-black/50 text-white px-1.5 py-0.5 rounded">
+                COVER
+              </span>
+            )}
+          </div>
+        ))}
+
+        {urls.length < 6 && (
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            disabled={uploading}
+            className="aspect-square rounded-lg border-2 border-dashed border-border/60 bg-muted/30 flex flex-col items-center justify-center gap-1 hover:bg-muted/60 transition-colors disabled:opacity-50"
+          >
+            {uploading ? (
+              <Loader2 className="h-5 w-5 text-muted-foreground animate-spin" />
+            ) : (
+              <>
+                <Upload className="h-4 w-4 text-muted-foreground/60" />
+                <span className="text-[10px] text-muted-foreground/60">Add photo</span>
+              </>
+            )}
+          </button>
+        )}
+      </div>
+      <p className="text-[10px] text-muted-foreground mt-1.5">PNG, JPG · max 5 MB each · first photo is the cover</p>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        className="hidden"
+        onChange={(e) => { if (e.target.files?.length) handleFiles(e.target.files); e.target.value = ''; }}
+      />
+    </div>
+  );
+}
+
+// ─── Spot form modal ──────────────────────────────────────────────────────────
 function SpotModal({ spot, onClose }: { spot?: RecyclingSpot | null; onClose: () => void }) {
   const upsert = useUpsertSpot();
   const [form, setForm] = useState<Partial<RecyclingSpot>>(spot ?? {
     name: '', address: '', description: '', phone: '', website: '',
     opening_hours: '', latitude: 0, longitude: 0,
-    materials: [], is_approved: false, is_active: true,
+    photo_urls: [], materials: [], is_approved: false, is_active: true,
   });
 
   const set = (k: keyof RecyclingSpot, v: unknown) => setForm((f) => ({ ...f, [k]: v }));
@@ -102,6 +278,12 @@ function SpotModal({ spot, onClose }: { spot?: RecyclingSpot | null; onClose: ()
           </div>
         </div>
 
+        {/* Photo uploader */}
+        <PhotoUploader
+          urls={form.photo_urls ?? []}
+          onChange={(urls) => set('photo_urls', urls)}
+        />
+
         <div>
           <label className="text-xs font-medium text-muted-foreground block mb-2">Materials</label>
           <div className="grid grid-cols-2 gap-1.5">
@@ -136,7 +318,7 @@ function SpotModal({ spot, onClose }: { spot?: RecyclingSpot | null; onClose: ()
   );
 }
 
-// ─── Recycler form modal ─────────────────────────────────────────────────────
+// ─── Recycler form modal ──────────────────────────────────────────────────────
 function RecyclerModal({ recycler, onClose }: { recycler?: PickupRecycler | null; onClose: () => void }) {
   const upsert = useUpsertRecycler();
   const [form, setForm] = useState<Partial<PickupRecycler>>(recycler ?? {
@@ -193,6 +375,12 @@ function RecyclerModal({ recycler, onClose }: { recycler?: PickupRecycler | null
             <Textarea value={form.description ?? ''} onChange={(e) => set('description', e.target.value)} rows={2} className="mt-1" />
           </div>
         </div>
+
+        {/* Logo uploader */}
+        <LogoUploader
+          currentUrl={form.logo_url ?? ''}
+          onChange={(url) => set('logo_url', url)}
+        />
 
         <div>
           <label className="text-xs font-medium text-muted-foreground block mb-2">Materials</label>
@@ -356,6 +544,7 @@ export default function AdminDashboard() {
                       <tr className="border-b text-left text-muted-foreground text-xs">
                         <th className="pb-2 pr-3 font-medium">Name</th>
                         <th className="pb-2 pr-3 font-medium hidden sm:table-cell">Address</th>
+                        <th className="pb-2 pr-3 font-medium hidden md:table-cell">Photos</th>
                         <th className="pb-2 pr-3 font-medium">Status</th>
                         <th className="pb-2 font-medium text-right">Actions</th>
                       </tr>
@@ -365,6 +554,18 @@ export default function AdminDashboard() {
                         <tr key={spot.id} className="hover:bg-muted/40 transition-colors">
                           <td className="py-3 pr-3 font-medium text-foreground">{spot.name}</td>
                           <td className="py-3 pr-3 text-muted-foreground hidden sm:table-cell max-w-[180px] truncate">{spot.address ?? '—'}</td>
+                          <td className="py-3 pr-3 hidden md:table-cell">
+                            {spot.photo_urls && spot.photo_urls.length > 0 ? (
+                              <div className="flex items-center gap-1.5">
+                                <img src={spot.photo_urls[0]} alt="" className="h-8 w-8 rounded object-cover border" />
+                                {spot.photo_urls.length > 1 && (
+                                  <span className="text-xs text-muted-foreground">+{spot.photo_urls.length - 1}</span>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="text-xs text-muted-foreground/50">No photos</span>
+                            )}
+                          </td>
                           <td className="py-3 pr-3">
                             <div className="flex gap-1.5 flex-wrap">
                               <Badge variant={spot.is_approved ? 'default' : 'secondary'} className="text-xs">
@@ -408,6 +609,7 @@ export default function AdminDashboard() {
                       <tr className="border-b text-left text-muted-foreground text-xs">
                         <th className="pb-2 pr-3 font-medium">Name</th>
                         <th className="pb-2 pr-3 font-medium hidden sm:table-cell">Service Area</th>
+                        <th className="pb-2 pr-3 font-medium hidden md:table-cell">Logo</th>
                         <th className="pb-2 pr-3 font-medium">Status</th>
                         <th className="pb-2 font-medium text-right">Actions</th>
                       </tr>
@@ -417,6 +619,13 @@ export default function AdminDashboard() {
                         <tr key={r.id} className="hover:bg-muted/40 transition-colors">
                           <td className="py-3 pr-3 font-medium text-foreground">{r.name}</td>
                           <td className="py-3 pr-3 text-muted-foreground hidden sm:table-cell max-w-[180px] truncate">{r.service_area ?? '—'}</td>
+                          <td className="py-3 pr-3 hidden md:table-cell">
+                            {r.logo_url ? (
+                              <img src={r.logo_url} alt="" className="h-8 w-8 rounded-lg object-contain border p-0.5 bg-muted" />
+                            ) : (
+                              <span className="text-xs text-muted-foreground/50">No logo</span>
+                            )}
+                          </td>
                           <td className="py-3 pr-3">
                             <div className="flex gap-1.5 flex-wrap">
                               <Badge variant={r.is_approved ? 'default' : 'secondary'} className="text-xs">
