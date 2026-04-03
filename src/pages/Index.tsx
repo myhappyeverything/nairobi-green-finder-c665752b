@@ -52,13 +52,42 @@ export default function MapPage() {
     if (geo.error) toast.error(geo.error);
   }, [geo.error]);
 
+  // Shared filter chips — used in both desktop sidebar and mobile bar
+  const FilterChips = () => (
+    <div className="flex gap-1.5 overflow-x-auto chips-scroll pb-1">
+      <button
+        onClick={() => setSelectedMaterials([])}
+        className={`shrink-0 text-[11px] px-3 py-1.5 rounded-full font-medium transition-all ${
+          selectedMaterials.length === 0
+            ? 'bg-primary text-primary-foreground shadow-sm'
+            : 'bg-muted/60 text-muted-foreground hover:bg-muted'
+        }`}
+      >
+        All
+      </button>
+      {MATERIAL_TYPES.map((m) => (
+        <button
+          key={m}
+          onClick={() => toggleMaterial(m)}
+          className={`shrink-0 text-[11px] px-3 py-1.5 rounded-full font-medium transition-all ${
+            selectedMaterials.includes(m)
+              ? 'bg-primary text-primary-foreground shadow-sm'
+              : 'bg-muted/60 text-muted-foreground hover:bg-muted'
+          }`}
+        >
+          {m}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <div className="h-screen flex flex-col bg-background overflow-hidden">
       <Header />
 
-      {/* Mobile list/map toggle (must be outside the hidden panel) */}
+      {/* ── Mobile: list/map toggle + filters ── */}
       <div className="lg:hidden border-b border-border/60 bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80 sticky top-16 z-40">
-        <div className="container py-2">
+        <div className="container py-2 space-y-2">
           <div className="grid grid-cols-2 rounded-xl border border-border/60 overflow-hidden">
             <button
               onClick={() => setMobileView('list')}
@@ -83,41 +112,17 @@ export default function MapPage() {
               Map
             </button>
           </div>
-{/* Filters (available even when left panel hidden) */}
-<div className="mt-2 flex gap-1.5 overflow-x-auto chips-scroll pb-1">
-  <button
-    onClick={() => setSelectedMaterials([])}
-    className={`shrink-0 text-[11px] px-3 py-1.5 rounded-full font-medium transition-all ${
-      selectedMaterials.length === 0
-        ? 'bg-primary text-primary-foreground shadow-sm'
-        : 'bg-muted/60 text-muted-foreground hover:bg-muted'
-    }`}
-  >
-    All
-  </button>
-  {MATERIAL_TYPES.map((m) => (
-    <button
-      key={m}
-      onClick={() => toggleMaterial(m)}
-      className={`shrink-0 text-[11px] px-3 py-1.5 rounded-full font-medium transition-all ${
-        selectedMaterials.includes(m)
-          ? 'bg-primary text-primary-foreground shadow-sm'
-          : 'bg-muted/60 text-muted-foreground hover:bg-muted'
-      }`}
-    >
-      {m}
-    </button>
-  ))}
-</div>
-          
+          <FilterChips />
         </div>
       </div>
 
       <main className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
-        {/* Left Panel */}
-        <div className={`w-full lg:w-[400px] xl:w-[440px] flex flex-col border-r border-border/60 bg-card lg:h-full ${mobileView === 'map' ? 'hidden lg:flex' : 'flex'}`}>
-          {/* Search + Location */}
-          <div className="p-3 border-b border-border/60 space-y-2">
+
+        {/* ── Left panel (sidebar on desktop, full-width list on mobile) ── */}
+        <div className={`w-full lg:w-[400px] xl:w-[440px] flex flex-col border-r border-border/60 bg-card lg:h-full ${mobileView === 'map' ? 'hidden lg:flex' : 'flex h-full'}`}>
+
+          {/* Search + location */}
+          <div className="p-3 border-b border-border/60 space-y-2 shrink-0">
             <AddressSearch onSelect={(lat, lng) => geo.setLocation(lat, lng)} />
             {geo.isUserLocation ? (
               <div className="flex items-center justify-between gap-2 rounded-xl border border-border/60 bg-background px-3 py-2">
@@ -149,9 +154,12 @@ export default function MapPage() {
             )}
           </div>
 
-         
+          {/* ── Desktop-only filter chips ── */}
+          <div className="hidden lg:block px-3 pt-3 pb-2 border-b border-border/60 shrink-0">
+            <FilterChips />
+          </div>
 
-          {/* Results */}
+          {/* Scrollable results */}
           <div className="flex-1 overflow-y-auto p-3 space-y-2">
             {filteredSpots.length > 0 ? (
               filteredSpots.map((spot) => (
@@ -170,21 +178,48 @@ export default function MapPage() {
               </div>
             )}
           </div>
+
+          {/* Footer — only visible in mobile list view, at bottom of scrollable panel */}
+          <div className="lg:hidden shrink-0">
+            <Footer />
+          </div>
         </div>
 
-        {/* Right Panel - Map */}
+        {/* ── Right panel — map ── */}
         <div className={`relative lg:flex-1 lg:h-full ${mobileView === 'list' ? 'hidden lg:block' : 'block flex-1 min-h-[400px]'}`}>
-          <RecyclingMap
-            key={mobileView}
-            center={[geo.lat, geo.lng]}
-            spots={filteredSpots}
-            recyclers={[]}
-            showRecyclers={false}
-            userLocation={geo.isUserLocation ? { lat: geo.lat, lng: geo.lng } : undefined}
-            onSpotClick={setSelectedSpot}
-          />
+          {/* Desktop footer sits below the map, outside the overflow-hidden constraint */}
+          <div className="hidden lg:flex flex-col h-full">
+            <div className="flex-1 min-h-0">
+              <RecyclingMap
+                key={mobileView}
+                center={[geo.lat, geo.lng]}
+                spots={filteredSpots}
+                recyclers={[]}
+                showRecyclers={false}
+                userLocation={geo.isUserLocation ? { lat: geo.lat, lng: geo.lng } : undefined}
+                onSpotClick={setSelectedSpot}
+              />
+            </div>
+          </div>
+          {/* Mobile map view */}
+          <div className="lg:hidden h-full">
+            <RecyclingMap
+              key={`mobile-${mobileView}`}
+              center={[geo.lat, geo.lng]}
+              spots={filteredSpots}
+              recyclers={[]}
+              showRecyclers={false}
+              userLocation={geo.isUserLocation ? { lat: geo.lat, lng: geo.lng } : undefined}
+              onSpotClick={setSelectedSpot}
+            />
+          </div>
         </div>
       </main>
+
+      {/* Desktop footer — outside the overflow-hidden main, spans full width below the split layout */}
+      <div className="hidden lg:block shrink-0">
+        <Footer />
+      </div>
 
       {selectedSpot && <SpotDetail spot={selectedSpot} onClose={() => setSelectedSpot(null)} />}
     </div>
