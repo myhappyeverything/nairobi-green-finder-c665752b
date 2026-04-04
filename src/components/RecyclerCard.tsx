@@ -10,7 +10,7 @@ export function RecyclerCard({ recycler }: RecyclerCardProps) {
   const initials = recycler.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
 
   return (
-    <div className="bg-card border border-border/60 rounded-2xl p-5 hover:shadow-lg hover:shadow-primary/5 transition-all duration-200 hover:-translate-y-0.5">
+    <div className="bg-card border border-border/60 rounded-2xl p-5 hover:shadow-lg hover:shadow-primary/5 transition-all duration-200 hover:-translate-y-0.5 min-w-0 overflow-hidden">
       <div className="flex items-start gap-3">
         {/* Logo or fallback avatar */}
         {recycler.logo_url ? (
