@@ -33,7 +33,7 @@ export function MaterialChipList({ materials, max = 3 }: MaterialChipListProps) 
   const extra = materials.length - max;
 
   return (
-    <div className="flex flex-wrap gap-1">
+    <div className="flex flex-wrap gap-1 min-w-0">
       {shown.map((m) => (
         <MaterialChip key={m} material={m} />
       ))}
